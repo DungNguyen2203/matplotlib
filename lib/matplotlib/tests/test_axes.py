@@ -3604,6 +3604,19 @@ def test_stackplot_baseline():
     axs[1, 1].stackplot(range(100), d.T, baseline='weighted_wiggle')
 
 
+@pytest.mark.parametrize("baseline", ["zero", "sym", "wiggle", "weighted_wiggle"])
+def test_stackplot_integer_input(baseline):
+    # Integer data should give the same stack as the same values as floats.
+    x = [0, 1, 2, 3, 4]
+    y = [[1, 3, 2, 4, 2], [2, 1, 3, 2, 3], [1, 2, 1, 3, 1]]
+    fig, (ax_int, ax_float) = plt.subplots(2)
+    colls_int = ax_int.stackplot(x, y, baseline=baseline)
+    colls_float = ax_float.stackplot(x, np.asarray(y, dtype=float), baseline=baseline)
+    for coll_int, coll_float in zip(colls_int, colls_float):
+        assert_allclose(coll_int.get_paths()[0].vertices,
+                        coll_float.get_paths()[0].vertices)
+
+
 @check_figures_equal()
 def test_stackplot_hatching(fig_ref, fig_test):
     x = np.linspace(0, 10, 10)
